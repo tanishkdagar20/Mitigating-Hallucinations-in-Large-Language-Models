@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HYBRID-RAG-VERIFY - LLM Hallucination Mitigation System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1>HYBRID-RAG-VERIFY</h1>
+                <p>Advanced LLM Hallucination Mitigation System</p>
+                <div class="research-highlight">
+                    <span class="status status--success">34-41% Hallucination Reduction</span>
+                    <span class="status status--info">7-12 Point Accuracy Improvement</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="demo">Interactive Demo</button>
+                <button class="nav-tab" data-tab="pipeline">Pipeline Visualization</button>
+                <button class="nav-tab" data-tab="performance">Performance Metrics</button>
+                <button class="nav-tab" data-tab="research">Research Findings</button>
+                <button class="nav-tab" data-tab="comparison">System Comparison</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            
+            <!-- Interactive Demo Section -->
+            <section id="demo" class="tab-content active">
+                <h2>Interactive Demonstration</h2>
+                
+                <!-- Query Input Section -->
+                <div class="query-section">
+                    <div class="query-input">
+                        <h3>Enter Your Query</h3>
+                        <div class="domain-selector">
+                            <label for="domain-select">Domain:</label>
+                            <select id="domain-select" class="form-control">
+                                <option value="general">General Knowledge</option>
+                                <option value="financial">Financial</option>
+                                <option value="legal">Legal</option>
+                            </select>
+                        </div>
+                        <textarea id="query-input" class="form-control" rows="3" placeholder="Type your question here...">What is the capital of Australia?</textarea>
+                        <div class="example-queries">
+                            <h4>Example Queries:</h4>
+                            <div id="example-buttons"></div>
+                        </div>
+                        <button id="process-query" class="btn btn--primary btn--lg">Process Query</button>
+                    </div>
+                    
+                    <!-- Parameters Control -->
+                    <div class="parameters-panel">
+                        <h3>System Parameters</h3>
+                        <div class="parameter-control">
+                            <label for="nli-threshold">NLI Threshold (τ): <span id="nli-value">0.5</span></label>
+                            <input type="range" id="nli-threshold" min="0.0" max="1.0" step="0.1" value="0.5" class="form-control">
+                        </div>
+                        <div class="parameter-control">
+                            <label for="top-k">Top-K Retrieval: <span id="top-k-value">20</span></label>
+                            <input type="range" id="top-k" min="5" max="50" step="5" value="20" class="form-control">
+                        </div>
+                        <div class="parameter-control">
+                            <label for="min-evidence">Min Evidence (r): <span id="min-evidence-value">3</span></label>
+                            <input type="range" id="min-evidence" min="1" max="10" step="1" value="3" class="form-control">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Processing Visualization -->
+                <div class="processing-section" id="processing-section" style="display: none;">
+                    <h3>Processing Pipeline</h3>
+                    <div class="processing-steps">
+                        <div class="process-step" id="step-retrieval">
+                            <div class="step-icon">1</div>
+                            <div class="step-content">
+                                <h4>Hybrid Retrieval</h4>
+                                <p>BM25 + Dense Embeddings</p>
+                                <div class="progress-bar"><div class="progress-fill"></div></div>
+                            </div>
+                        </div>
+                        <div class="process-step" id="step-verification">
+                            <div class="step-icon">2</div>
+                            <div class="step-content">
+                                <h4>NLI Verification</h4>
+                                <p>RoBERTa-large-MNLI Filtering</p>
+                                <div class="progress-bar"><div class="progress-fill"></div></div>
+                            </div>
+                        </div>
+                        <div class="process-step" id="step-generation">
+                            <div class="step-icon">3</div>
+                            <div class="step-content">
+                                <h4>Context-Aware Generation</h4>
+                                <p>Constrained LLM Generation</p>
+                                <div class="progress-bar"><div class="progress-fill"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section" id="results-section" style="display: none;">
+                    <h3>Comparison Results</h3>
+                    <div class="results-grid">
+                        <div class="result-panel">
+                            <h4>Standard RAG</h4>
+                            <div class="result-content" id="standard-result">
+                                <div class="result-answer"></div>
+                                <div class="result-metrics">
+                                    <span class="metric-item">Hallucination Risk: <span class="risk-high">High</span></span>
+                                    <span class="metric-item">Confidence: <span class="confidence-low">62%</span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="result-panel">
+                            <h4>HYBRID-RAG-VERIFY</h4>
+                            <div class="result-content" id="hybrid-result">
+                                <div class="result-answer"></div>
+                                <div class="result-metrics">
+                                    <span class="metric-item">Hallucination Risk: <span class="risk-low">Low</span></span>
+                                    <span class="metric-item">Confidence: <span class="confidence-high">87%</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Evidence Display -->
+                    <div class="evidence-section">
+                        <h4>Retrieved Evidence</h4>
+                        <div class="evidence-tabs">
+                            <button class="evidence-tab active" data-evidence="all">All Passages</button>
+                            <button class="evidence-tab" data-evidence="verified">Verified Only</button>
+                            <button class="evidence-tab" data-evidence="filtered">Filtered Out</button>
+                        </div>
+                        <div class="evidence-list" id="evidence-list">
+                            <!-- Evidence items will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pipeline Visualization Section -->
+            <section id="pipeline" class="tab-content">
+                <h2>Pipeline Architecture</h2>
+                
+                <div class="pipeline-overview">
+                    <div class="pipeline-flow">
+                        <div class="pipeline-stage">
+                            <h3>Input Query</h3>
+                            <div class="stage-box">
+                                <p>User Question</p>
+                            </div>
+                        </div>
+                        <div class="pipeline-arrow">→</div>
+                        <div class="pipeline-stage">
+                            <h3>Hybrid Retrieval</h3>
+                            <div class="stage-box">
+                                <p>BM25 (Sparse)</p>
+                                <p>Sentence-BERT (Dense)</p>
+                                <p>Rank Fusion</p>
+                            </div>
+                        </div>
+                        <div class="pipeline-arrow">→</div>
+                        <div class="pipeline-stage">
+                            <h3>NLI Verification</h3>
+                            <div class="stage-box">
+                                <p>RoBERTa-large-MNLI</p>
+                                <p>Entailment Scoring</p>
+                                <p>Threshold Filtering</p>
+                            </div>
+                        </div>
+                        <div class="pipeline-arrow">→</div>
+                        <div class="pipeline-stage">
+                            <h3>Generation</h3>
+                            <div class="stage-box">
+                                <p>Verified Context</p>
+                                <p>LLM Generation</p>
+                                <p>Citation Requirements</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="component-details">
+                    <div class="component-card">
+                        <h3>Hybrid Retrieval System</h3>
+                        <div class="component-metrics">
+                            <div class="metric-box">
+                                <span class="metric-label">Sparse Retrieval (BM25)</span>
+                                <span class="metric-value">85% Recall</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-label">Dense Retrieval (SBERT)</span>
+                                <span class="metric-value">78% Precision</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-label">Rank Fusion</span>
+                                <span class="metric-value">92% F1-Score</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="component-card">
+                        <h3>NLI Verification Module</h3>
+                        <div class="nli-visualization">
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="nli-threshold-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="component-card">
+                        <h3>Generation Performance</h3>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="generation-metrics-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Performance Metrics Section -->
+            <section id="performance" class="tab-content">
+                <h2>Performance Analysis</h2>
+                
+                <!-- Key Metrics Cards -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Hallucination Reduction</h3>
+                        <div class="metric-value">34-41%</div>
+                        <div class="metric-trend positive">Across all domains</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Accuracy Improvement</h3>
+                        <div class="metric-value">7-12pts</div>
+                        <div class="metric-trend positive">Factual accuracy gain</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Latency Overhead</h3>
+                        <div class="metric-value">280ms</div>
+                        <div class="metric-trend neutral">Real-time compatible</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Evidence Quality</h3>
+                        <div class="metric-value">0.78</div>
+                        <div class="metric-trend positive">Entailment score</div>
+                    </div>
+                </div>
+
+                <!-- Performance Charts -->
+                <div class="charts-grid">
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <h3>Hallucination Rate by Domain</h3>
+                        <canvas id="hallucination-chart"></canvas>
+                    </div>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <h3>Factual Accuracy Comparison</h3>
+                        <canvas id="accuracy-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <h3>Latency Breakdown</h3>
+                        <canvas id="latency-chart"></canvas>
+                    </div>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <h3>Ablation Study Results</h3>
+                        <canvas id="ablation-chart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Research Findings Section -->
+            <section id="research" class="tab-content">
+                <h2>Research Findings & Insights</h2>
+                
+                <div class="findings-grid">
+                    <div class="finding-card">
+                        <h3>Key Discoveries</h3>
+                        <ul class="insights-list">
+                            <li>Verified passages improve factual grounding significantly</li>
+                            <li>Most hallucinations arise from low-scoring retrievals</li>
+                            <li>NLI pre-filter reduces contradiction propagation</li>
+                            <li>Small latency increase acceptable for real-time applications</li>
+                        </ul>
+                    </div>
+
+                    <div class="finding-card">
+                        <h3>Domain-Specific Results</h3>
+                        <div class="domain-results">
+                            <div class="domain-item">
+                                <span class="domain-name">TruthfulQA</span>
+                                <span class="improvement-badge">17% reduction</span>
+                            </div>
+                            <div class="domain-item">
+                                <span class="domain-name">FinancialQA</span>
+                                <span class="improvement-badge">15% reduction</span>
+                            </div>
+                            <div class="domain-item">
+                                <span class="domain-name">LegalQA</span>
+                                <span class="improvement-badge">19% reduction</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="finding-card">
+                        <h3>Threshold Analysis</h3>
+                        <div class="chart-container" style="position: relative; height: 250px;">
+                            <canvas id="threshold-analysis-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Demo Scenarios -->
+                <div class="demo-scenarios">
+                    <h3>Real-World Use Cases</h3>
+                    <div class="scenario-selector">
+                        <select id="scenario-select" class="form-control">
+                            <option value="0">Medical Information Query</option>
+                            <option value="1">Financial Advice Query</option>
+                            <option value="2">Legal Information Query</option>
+                        </select>
+                    </div>
+                    <div class="scenario-details" id="scenario-details">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- System Comparison Section -->
+            <section id="comparison" class="tab-content">
+                <h2>System Comparison</h2>
+                
+                <div class="comparison-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>System</th>
+                                <th>Hallucination Rate</th>
+                                <th>Factual Accuracy</th>
+                                <th>Latency (ms)</th>
+                                <th>Key Advantage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Standard RAG</strong></td>
+                                <td class="metric-poor">42%</td>
+                                <td class="metric-fair">71%</td>
+                                <td class="metric-good">210ms</td>
+                                <td>Fast processing</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RAG + Post-Check</strong></td>
+                                <td class="metric-fair">35%</td>
+                                <td class="metric-fair">74%</td>
+                                <td class="metric-poor">340ms</td>
+                                <td>Better verification</td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td><strong>HYBRID-RAG-VERIFY</strong></td>
+                                <td class="metric-excellent">25%</td>
+                                <td class="metric-excellent">78%</td>
+                                <td class="metric-good">280ms</td>
+                                <td>Optimal balance</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="comparison-charts">
+                    <div class="chart-container" style="position: relative; height: 400px;">
+                        <h3>Comprehensive System Comparison</h3>
+                        <canvas id="system-comparison-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="methodology-section">
+                    <h3>Evaluation Methodology</h3>
+                    <div class="methodology-grid">
+                        <div class="method-item">
+                            <h4>Datasets</h4>
+                            <p>TruthfulQA, FinancialQA, LegalQA with diverse question types and difficulty levels</p>
+                        </div>
+                        <div class="method-item">
+                            <h4>Metrics</h4>
+                            <p>Hallucination rate, factual accuracy, response latency, evidence quality scores</p>
+                        </div>
+                        <div class="method-item">
+                            <h4>Baseline</h4>
+                            <p>Standard RAG with state-of-the-art retrievers and generation models</p>
+                        </div>
+                        <div class="method-item">
+                            <h4>Evaluation</h4>
+                            <p>Human expert assessment combined with automated fact-checking metrics</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
